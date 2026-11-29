@@ -1,9 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-Created on Sat Nov 21 20:37:18 2026
-
-@author: MEPI
-"""
 
 class CollectionRecord:
     def __init__(self, ID, group_name, material_type, positive_weight, week):
