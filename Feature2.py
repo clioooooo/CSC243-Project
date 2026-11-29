@@ -85,7 +85,83 @@ class AnalyticsEngine:
         return count, total, average, min(weights), max(weights)
 
 
-# print the analytical report.
+    # table rows and col (2 dimentioanl matrix)
+    def build_material_matrix(self, selected_records):
+
+        groups = []
+        materials = []
+
+        for record in selected_records:
+
+            if record.group_name not in groups:
+                groups.append(record.group_name)
+
+            if record.material_type not in materials:
+                materials.append(record.material_type)
+
+        groups.sort()
+        materials.sort()
+
+        matrix = []
+
+        for group in groups:
+            row = [0 for material in materials]
+            matrix.append(row)
+
+        for record in selected_records:
+
+            row_index = groups.index(record.group_name)
+            column_index = materials.index(record.material_type)
+
+            matrix[row_index][column_index] += record.weight
+
+        return groups, materials, matrix
+
+    # Display rows and columns as a table)
+    def display_material_matrix(self, selected_records):
+
+        groups, materials, matrix = self.build_material_matrix(selected_records)
+
+        if len(groups) == 0:
+            print("No data available for the matrix. /n")
+            return
+
+        print("GROUP-MATERIAL MATRIX (kg)")
+        print("-" * (25 + 15 * (len(materials) + 1)))
+
+        print(f"{'Group':<25}", end="")
+
+        for material in materials:
+            print(f"{material:>15}", end="")
+
+        print(f"{'Total':>15}")
+
+        column_totals = [0 for material in materials]
+
+        for i in range(len(groups)):
+
+            print(f"{groups[i]:<25}", end="")
+
+            for j in range(len(materials)):
+
+                weight = matrix[i][j]
+
+                print(f"{weight:>15.2f}", end="")
+
+                column_totals[j] += weight
+
+            print(f"{sum(matrix[i]):>15.2f}")
+
+        print("-" * (25 + 15 * (len(materials) + 1)))
+
+        print(f"{'TOTAL':<25}", end="")
+
+        for total in column_totals:
+            print(f"{total:>15.2f}", end="")
+
+        print(f"{sum(column_totals):>15.2f}")
+
+# display the analysis
 def display_report(engine, start_week, end_week):
 
     selected = engine.select_period(start_week, end_week)
@@ -127,7 +203,9 @@ def display_report(engine, start_week, end_week):
 
     for material, weight in material_totals.items():
         print(f"{material:<25}{weight:>15.2f}")
-
+        
+    engine.display_material_matrix(selected)
+    
     print("\nCOLLECTION STATISTICS")
 
     print(f"Number of collections: {count}")
