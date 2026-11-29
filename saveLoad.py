@@ -1,9 +1,5 @@
 # -*- coding: utf-8 -*-
-"""
-Created on Fri Nov 27 22:14:00 2026
 
-@author: MEPI
-"""
 from Collection import CollectionRecord
 import json
 def save(records, filename):
