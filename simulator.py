@@ -124,15 +124,10 @@ class ScenarioSimulator:
 
     # check if any new awards would be earned
     def compare_awards(self, scenario, start_week, end_week):
-        original_league = EcoLeague(
-            self.__records, self.copy_targets())
-        scenario_league = EcoLeague(
-            scenario, self.copy_targets())
-        original_awards = original_league.build_hall_of_fame(
-            start_week, end_week)
-        scenario_awards = scenario_league.build_hall_of_fame(
-            start_week, end_week)
-
+        original_league = EcoLeague(self.__records, self.copy_targets())
+        scenario_league = EcoLeague(scenario, self.copy_targets())
+        original_awards = original_league.build_hall_of_fame(start_week, end_week)
+        scenario_awards = scenario_league.build_hall_of_fame(start_week, end_week)
         groups = set(original_awards.keys())
         groups.update(scenario_awards.keys())
 
@@ -153,49 +148,36 @@ class ScenarioSimulator:
 
         before = set()
         after = set()
-
         for record in self.__records.values():
-          
             if record.group_name == group:
-
                 if start_week <= record.week <= end_week:
-
                     before.add(record.material_type)
-
         for record in scenario.values():
-
             if record.group_name == group:
-
                 if start_week <= record.week <= end_week:
-
                     after.add(record.material_type)
 
-        # remove the materials that were already collected
+        # remove the materials that were already collected : ai suggested
         for material in before:
             after.discard(material)
         return after
  # display the simulated results
-  def display_scenario(self, group, material, weight, week,
-                         start_week, end_week):
+  def display_scenario(self, group, material, weight, week, start_week, end_week):
 
         if not FIRST_WEEK <= start_week <= end_week <= LAST_WEEK:
-
             print("Invalid week range.")
             return
 
         if not start_week <= week <= end_week:
-
             print("The simulated week must be within the selected period.")
             return
 
-        scenario = self.create_scenario(
-            group, material, weight, week)
+        scenario = self.create_scenario(group, material, weight, week)
 
         if scenario is None:
-
             print("Invalid scenario.")
             return
-
+# AI assistance: added spaces and lines for better display
         print("\n" + "=" * 80)
         print("ECOQUEST 52 | WHAT-IF LABORATORY")
         print("SIMULATION ONLY - NOT REAL RECORDS")
@@ -219,11 +201,9 @@ class ScenarioSimulator:
 
         for name, before, after, difference, old_rank, new_rank in rankings:
 
-            print(f"{name:<22}{before:>10.2f}{after:>10.2f}"
-                  f"{difference:>+10.2f}{old_rank:>10}{new_rank:>10}")
+            print(f"{name:<22}{before:>10.2f}{after:>10.2f}, {difference:>+10.2f}{old_rank:>10}{new_rank:>10}")
 
-        goals = self.compare_goals(
-            scenario, start_week, end_week)
+        goals = self.compare_goals(scenario, start_week, end_week)
 
         print("\nGOAL SIMULATION")
 
@@ -233,29 +213,23 @@ class ScenarioSimulator:
         for name, before, after, remaining, status in goals:
 
             print(f"\n{name}")
-
             print(f"Original progress: {before:.2f}%")
-
             print(f"Simulated progress: {after:.2f}%")
-
             print(f"Remaining weight: {remaining:.2f} kg")
-
             print(f"Status: {status}")
 
         awards = self.compare_awards(
             scenario, start_week, end_week)
 
         print("\nACHIEVEMENT SIMULATION")
-
+    
         changes = False
-
         names = list(awards.keys())
         names.sort()
 
         for name in names:
-
             earned, lost = awards[name]
-
+          
             if len(earned) > 0 or len(lost) > 0:
 
                 changes = True
@@ -303,13 +277,12 @@ def run_simulator(records, targets):
         return
 
     while True:
-
         print("\nWHAT-IF LABORATORY")
         print("1. Create a hypothetical collection")
         print("2. Return to main menu")
 
         choice = input("Choose an option: ").strip()
-
+      
         if choice == "2":
             break
 
@@ -337,7 +310,6 @@ def run_simulator(records, targets):
             end_week = int(input("Ending week of analysis: "))
 
         except ValueError:
-
             print("Invalid numerical input.")
             continue
 
@@ -353,10 +325,7 @@ def main():
         "R003": CollectionRecord("R003", "Green Falcons", "Plastic", 50, 2),
         "R004": CollectionRecord("R004", "Nature Crew", "Paper", 25, 3)}
 
-    targets = {
-        "Eco Titans": 80,
-        "Green Falcons": 50,
-        "Nature Crew": 20}
+    targets = {"Eco Titans": 80, "Green Falcons": 50, "Nature Crew": 20}
 
     run_simulator(records, targets)
   
