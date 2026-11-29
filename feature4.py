@@ -1,9 +1,4 @@
 # -*- coding: utf-8 -*-
-"""
-Created on Sun Nov 22 22:22:55 2026
-
-@author: MEPI
-"""
 
 def compare_weeks(records,week1,week2):
     week1_groups={}
