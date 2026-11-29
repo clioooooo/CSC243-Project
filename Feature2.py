@@ -1,3 +1,4 @@
+
 # ECOQUEST: Recycling Collection Tracker
 # Feature 2 - Recycling Analytics Engine
 # Yara
@@ -117,17 +118,35 @@ class AnalyticsEngine:
 
         return groups, materials, matrix
 
+    # Calculate weekly weights and counts.
+    def calculate_weekly_totals(self, selected_records, start_week, end_week):
+
+        weekly_totals = {week: 0 for week in range(start_week, end_week + 1)}
+        weekly_counts = {week: 0 for week in range(start_week, end_week + 1)}
+
+        for record in selected_records:
+            weekly_totals[record.week] += record.weight
+            weekly_counts[record.week] += 1
+
+        return weekly_totals, weekly_counts
+
+
+class AnalyticsReport:
+
+    def __init__(self, engine):
+        self.__engine = engine
+
     # Display rows and columns as a table
     def display_material_matrix(self, selected_records):
 
-        groups, materials, matrix = self.build_material_matrix(selected_records)
+        groups, materials, matrix = self.__engine.build_material_matrix(selected_records)
 
         if len(groups) == 0:
             print("No data available for the matrix.")
             return
 
-        print(" /n GROUP-MATERIAL MATRIX (kg)")
-        
+        print("\nGROUP-MATERIAL MATRIX (kg)")
+
         print("-" * (25 + 15 * (len(materials) + 1)))
 
         print(f"{'Group':<25}", end="")
@@ -162,22 +181,10 @@ class AnalyticsEngine:
 
         print(f"{sum(column_totals):>15.2f}")
 
-    # Calculate weekly weights and counts.
-    def calculate_weekly_totals(self, selected_records, start_week, end_week):
-
-        weekly_totals = {week: 0 for week in range(start_week, end_week + 1)}
-        weekly_counts = {week: 0 for week in range(start_week, end_week + 1)}
-
-        for record in selected_records:
-            weekly_totals[record.week] += record.weight
-            weekly_counts[record.week] += 1
-
-        return weekly_totals, weekly_counts
-
     # weekly performance analysis
     def build_weekly_report(self, selected_records, start_week, end_week):
 
-        totals, counts = self.calculate_weekly_totals(
+        totals, counts = self.__engine.calculate_weekly_totals(
             selected_records, start_week, end_week)
 
         active_weeks = [week for week in counts if counts[week] > 0]
@@ -219,84 +226,91 @@ class AnalyticsEngine:
 
         return report
 
-# display the analysis
-def display_report(engine, start_week, end_week):
+    # display the analysis
+    def display_report(self, start_week, end_week):
 
-    selected = engine.select_period(start_week, end_week)
+        selected = self.__engine.select_period(start_week, end_week)
 
-    if selected is None:
-        print("Invalid week range.")
-        return
-    weekly_report = engine.build_weekly_report(selected, start_week, end_week)
-    
-    print("\n" + "=" * 50)
-    print("ECOQUEST 52 | RECYCLING ANALYTICS")
-    print(f"Weeks {start_week} to {end_week}")
-    print("=" * 50)
+        if selected is None:
+            print("Invalid week range.")
+            return
 
-    if len(selected) == 0:
-        print("No collections in this period.")
+        weekly_report = self.build_weekly_report(selected, start_week, end_week)
+
+        print("\n" + "=" * 50)
+        print("ECOQUEST 52 | RECYCLING ANALYTICS")
+        print(f"Weeks {start_week} to {end_week}")
+        print("=" * 50)
+
+        if len(selected) == 0:
+            print("No collections in this period.")
+            print(weekly_report)
+            return weekly_report
+
+        group_totals, material_totals = self.__engine.calculate_totals(selected)
+
+        ranking = self.__engine.rank_groups(group_totals)
+
+        champions = self.__engine.find_champions(ranking)
+
+        count, total, average, minimum, maximum = self.__engine.calculate_statistics(selected)
+
+        print("\nGROUP LEADERBOARD")
+        print(f"{'Group':<25}{'Weight (kg)':>15}")
+        print("-" * 40)
+
+        for group, weight in ranking:
+            print(f"{group:<25}{weight:>15.2f}")
+
+        print("\nCHAMPION(S)")
+
+        for group in champions:
+            print(f"* {group}")
+
+        print("\nMATERIAL SUMMARY")
+
+        for material, weight in material_totals.items():
+            print(f"{material:<25}{weight:>15.2f}")
+
+        self.display_material_matrix(selected)
+
+        print("\nCOLLECTION STATISTICS")
+
+        print(f"Number of collections: {count}")
+        print(f"Total weight:          {total:.2f} kg")
+        print(f"Average collection:    {average:.2f} kg")
+        print(f"Smallest collection:   {minimum:.2f} kg")
+        print(f"Largest collection:    {maximum:.2f} kg")
+
+        print("=" * 50)
         print(weekly_report)
         return weekly_report
 
-    group_totals, material_totals = engine.calculate_totals(selected)
 
-    ranking = engine.rank_groups(group_totals)
+    # Export the weekly report without modifying collection records.
+    def export_weekly_report(self, report):
 
-    champions = engine.find_champions(ranking)
+        if report is None:
+            print("No valid report to export.")
+            return
 
-    count, total, average, minimum, maximum = engine.calculate_statistics(selected)
+        try:
 
-    print("\nGROUP LEADERBOARD")
-    print(f"{'Group':<25}{'Weight (kg)':>15}")
-    print("-" * 40)
+            with open("weekly_report.txt", "w") as file:
+                file.write(report)
 
-    for group, weight in ranking:
-        print(f"{group:<25}{weight:>15.2f}")
+        except Exception as error:
+            print("Could not save the report:", error)
 
-    print("\nCHAMPION(S)")
+        else:
+            print("Weekly report saved to weekly_report.txt.")
 
-    for group in champions:
-        print(f"* {group}")
-
-    print("\nMATERIAL SUMMARY")
-
-    for material, weight in material_totals.items():
-        print(f"{material:<25}{weight:>15.2f}")
-        
-    engine.display_material_matrix(selected)
-    
-    print("\nCOLLECTION STATISTICS")
-
-    print(f"Number of collections: {count}")
-    print(f"Total weight:          {total:.2f} kg")
-    print(f"Average collection:    {average:.2f} kg")
-    print(f"Smallest collection:   {minimum:.2f} kg")
-    print(f"Largest collection:    {maximum:.2f} kg")
-
-    print("=" * 50)
-    print(weekly_report)
-    return weekly_report
-
-
-# Export the weekly report without modifying collection records.
-def export_weekly_report(report):
-
-    try:
-
-        with open("weekly_report.txt", "w") as file:
-            file.write(report)
-
-    except Exception as error:
-        print("Could not save the report:", error)
-
-    else:
-        print("Weekly report saved to weekly_report.txt.")
 
 # Receiving and validation for the user's specific period.
 def run_analytics(records):
 
     engine = AnalyticsEngine(records)
+    reporter = AnalyticsReport(engine)
 
     while True:
 
@@ -313,8 +327,8 @@ def run_analytics(records):
 
         print("Invalid range. Use 1 to 52 in ascending order.")
 
-    
-    report = display_report(engine, start_week, end_week)
+
+    report = reporter.display_report(start_week, end_week)
 
     choice = input("Export weekly report? (yes/no): ").strip().lower()
 
@@ -322,7 +336,7 @@ def run_analytics(records):
         choice = input("Please enter yes or no: ").strip().lower()
 
     if choice == "yes":
-        export_weekly_report(report)
+        reporter.export_weekly_report(report)
 
 
 
