@@ -7,7 +7,6 @@ import saveLoad
 class RecyclingTracker:
     def __init__(self):
         self.records={}
-        self.targets={}
     def add_record(self,ID, group_name,material_type,weight,week):
         Feature1.add_record(self.records,ID,group_name,material_type,weight,week)
     def edit_record(self,ID,group_name,material_type,weight,week):
