@@ -175,7 +175,7 @@ class ScenarioSimulator:
             after.discard(material)
         return after
  # display the simulated results
-    def display_scenario(self, group, material, weight, week,
+  def display_scenario(self, group, material, weight, week,
                          start_week, end_week):
 
         if not FIRST_WEEK <= start_week <= end_week <= LAST_WEEK:
