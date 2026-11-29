@@ -1,29 +1,26 @@
 # -*- coding: utf-8 -*-
-"""
-Created on Sat Nov 21 20:52:24 2026
-
-@author: MEPI
-"""
-
 from Collection import CollectionRecord
+def make_int(week):
+    return week//1
 def week_valid(week):
     if 0<week<53:
         return True
-    else:
-        return False
+    return False
+def weight_valid(weight):
+    if weight>0:
+        return True
+    return False
 def add_record(records,ID, group_name ,material_type,weight,week):
-    if not week_valid(week):
+    if not week_valid(make_int(week)) or not weight_valid(weight):
         return False
     else:
-        records[ID]=CollectionRecord(ID,group_name,material_type,weight,week)
+        records[ID]=CollectionRecord(ID,group_name,material_type,weight,make_int(week))
         return True
 def edit_record(records,ID, group_name, material_type,weight,week):
-    if ID not in records:
-        return False
-    if not week_valid(week):
+    if ID not in records or not week_valid(make_int(week)) or not weight_valid(weight) :
         return False
     else:
-        records[ID].change(group_name,material_type,weight,week) 
+        records[ID].change(group_name,material_type,weight,make_int(week)) 
         return True
 def delete_record(records,ID):
     if ID not in records:
@@ -36,3 +33,4 @@ def search_record(records, ID):
         return False
     else:
         return records[ID]
+
