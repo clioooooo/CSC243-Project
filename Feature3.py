@@ -36,7 +36,7 @@ class GoalManager:
 
         if group not in self.get_groups():
             return False
-
+        #AI usage - debugging
         if not target > 0:
             return False
 
@@ -79,7 +79,7 @@ class GoalManager:
                 collected = group_totals.get(group, 0)
 
                 percentage = collected / target * 100
-
+                # AI help with max function
                 remaining = max(0, target - collected)
 
                 status = self.get_status(collected, target)
@@ -221,14 +221,12 @@ def main():
         "R001": CollectionRecord("R001", "Eco Titans", "Paper", 30, 1),
         "R002": CollectionRecord("R002", "Eco Titans", "Glass", 20, 2),
         "R003": CollectionRecord("R003", "Green Falcons", "Plastic", 50, 2),
-        "R004": CollectionRecord("R004", "Nature Crew", "Paper", 25, 3)
-    }
+        "R004": CollectionRecord("R004", "Nature Crew", "Paper", 25, 3) }
 
     targets = {
         "Eco Titans": 80,
         "Green Falcons": 50,
-        "Nature Crew": 20
-    }
+        "Nature Crew": 20}
 
     run_goals(records, targets)
 
