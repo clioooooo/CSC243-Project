@@ -117,7 +117,7 @@ class AnalyticsEngine:
 
         return groups, materials, matrix
 
-    # Display rows and columns as a table)
+    # Display rows and columns as a table
     def display_material_matrix(self, selected_records):
 
         groups, materials, matrix = self.build_material_matrix(selected_records)
@@ -162,6 +162,63 @@ class AnalyticsEngine:
 
         print(f"{sum(column_totals):>15.2f}")
 
+    # Calculate weekly weights and counts.
+    def calculate_weekly_totals(self, selected_records, start_week, end_week):
+
+        weekly_totals = {week: 0 for week in range(start_week, end_week + 1)}
+        weekly_counts = {week: 0 for week in range(start_week, end_week + 1)}
+
+        for record in selected_records:
+            weekly_totals[record.week] += record.weight
+            weekly_counts[record.week] += 1
+
+        return weekly_totals, weekly_counts
+
+    # weekly performance analysis
+    def build_weekly_report(self, selected_records, start_week, end_week):
+
+        totals, counts = self.calculate_weekly_totals(
+            selected_records, start_week, end_week)
+
+        active_weeks = [week for week in counts if counts[week] > 0]
+
+        number_of_weeks = end_week - start_week + 1
+
+        average = sum(totals.values()) / number_of_weeks
+
+        report = "\nWEEKLY PERFORMANCE INTELLIGENCE\n"
+        report += "=" * 48 + "\n"
+        report += f"Weeks {start_week} to {end_week}\n"
+        report += f"{'Week':<10}{'Collections':>15}{'Weight (kg)':>18}\n"
+        report += "-" * 43 + "\n"
+
+        for week in range(start_week, end_week + 1):
+
+            report += f"{week:<10}{counts[week]:>15}{totals[week]:>18.2f}\n"
+
+        report += "-" * 43 + "\n"
+        report += f"Active weeks: {len(active_weeks)} / {number_of_weeks}\n"
+        report += f"Average per week: {average:.2f} kg\n"
+
+        if len(active_weeks) == 0:
+            report += "No peak week: no collections in this period.\n"
+
+        else:
+            highest = max(totals.values())
+
+            peak_weeks = [week for week in active_weeks
+                          if totals[week] == highest]
+
+            report += f"Highest weekly weight: {highest:.2f} kg\n"
+            report += "Peak week(s): "
+
+            for week in peak_weeks:
+                report += str(week) + " "
+
+            report += "\n"
+
+        return report
+
 # display the analysis
 def display_report(engine, start_week, end_week):
 
@@ -170,7 +227,8 @@ def display_report(engine, start_week, end_week):
     if selected is None:
         print("Invalid week range.")
         return
-
+    weekly_report = engine.build_weekly_report(selected, start_week, end_week)
+    
     print("\n" + "=" * 50)
     print("ECOQUEST 52 | RECYCLING ANALYTICS")
     print(f"Weeks {start_week} to {end_week}")
@@ -178,7 +236,8 @@ def display_report(engine, start_week, end_week):
 
     if len(selected) == 0:
         print("No collections in this period.")
-        return
+        print(weekly_report)
+        return weekly_report
 
     group_totals, material_totals = engine.calculate_totals(selected)
 
@@ -216,7 +275,23 @@ def display_report(engine, start_week, end_week):
     print(f"Largest collection:    {maximum:.2f} kg")
 
     print("=" * 50)
+    print(weekly_report)
+    return weekly_report
 
+
+# Export the weekly report without modifying collection records.
+def export_weekly_report(report):
+
+    try:
+
+        with open("weekly_report.txt", "w") as file:
+            file.write(report)
+
+    except Exception as error:
+        print("Could not save the report:", error)
+
+    else:
+        print("Weekly report saved to weekly_report.txt.")
 
 # Receiving and validation for the user's specific period.
 def run_analytics(records):
@@ -238,7 +313,17 @@ def run_analytics(records):
 
         print("Invalid range. Use 1 to 52 in ascending order.")
 
-    display_report(engine, start_week, end_week)
+    
+    report = display_report(engine, start_week, end_week)
+
+    choice = input("Export weekly report? (yes/no): ").strip().lower()
+
+    while choice != "yes" and choice != "no":
+        choice = input("Please enter yes or no: ").strip().lower()
+
+    if choice == "yes":
+        export_weekly_report(report)
+
 
 
 def main():
