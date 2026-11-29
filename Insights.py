@@ -180,7 +180,7 @@ def main():
     records = {"R001": CollectionRecord("R001", "Eco Titans", "Paper", 30, 1),
         "R002": CollectionRecord("R002", "Eco Titans", "Glass", 20, 2),
         "R003": CollectionRecord("R003", "Green Falcons", "Plastic", 50, 2),
-        "R004": CollectionRecord("R004", "Nature Crew", "Paper", 25, 3}
+        "R004": CollectionRecord("R004", "Nature Crew", "Paper", 25, 3)}
     targets = {"Eco Titans": 80, "Green Falcons": 50, "Nature Crew": 20}
     run_insights(records, targets)
 
