@@ -19,10 +19,10 @@ class AnalyticsEngine:
 
         if not FIRST_WEEK <= start_week <= end_week <= LAST_WEEK:
             return None
-
+        
         return [record for record in self.__records.values()
                 if start_week <= record.week <= end_week]
-
+                # AI assistance with the if condition
     # Calculate total weight
     def calculate_totals(self, selected_records):
 
@@ -72,7 +72,7 @@ class AnalyticsEngine:
                 if weight == highest_weight]
 
     def calculate_statistics(self, selected_records):
-
+        #AI assistance: didn't pass selected_records in the parameters
         weights = [record.weight for record in selected_records]
 
         count = len(weights)
@@ -171,7 +171,7 @@ class AnalyticsReport:
                 column_totals[j] += weight
 
             print(f"{sum(matrix[i]):>15.2f}")
-
+        #AI assistance ONLY for better formatting and presentation
         print("-" * (25 + 15 * (len(materials) + 1)))
 
         print(f"{'TOTAL':<25}", end="")
@@ -192,7 +192,7 @@ class AnalyticsReport:
         number_of_weeks = end_week - start_week + 1
 
         average = sum(totals.values()) / number_of_weeks
-
+        #ai assistance for formatting presentation
         report = "\nWEEKLY PERFORMANCE INTELLIGENCE\n"
         report += "=" * 48 + "\n"
         report += f"Weeks {start_week} to {end_week}\n"
@@ -200,7 +200,7 @@ class AnalyticsReport:
         report += "-" * 43 + "\n"
 
         for week in range(start_week, end_week + 1):
-
+                                #ai assistance ONLY for formatting presentation
             report += f"{week:<10}{counts[week]:>15}{totals[week]:>18.2f}\n"
 
         report += "-" * 43 + "\n"
@@ -256,6 +256,7 @@ class AnalyticsReport:
         count, total, average, minimum, maximum = self.__engine.calculate_statistics(selected)
 
         print("\nGROUP LEADERBOARD")
+        # AI assistance for display presentation
         print(f"{'Group':<25}{'Weight (kg)':>15}")
         print("-" * 40)
 
