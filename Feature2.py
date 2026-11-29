@@ -60,7 +60,7 @@ class AnalyticsEngine:
         return ranking
 
     # for groups that tied the rank
-        def find_champions(self, ranking):
+    def find_champions(self, ranking):
         # for groups that tied the rank
         if len(ranking) == 0:
             return []
@@ -123,10 +123,11 @@ class AnalyticsEngine:
         groups, materials, matrix = self.build_material_matrix(selected_records)
 
         if len(groups) == 0:
-            print("No data available for the matrix. /n")
+            print("No data available for the matrix.")
             return
 
-        print("GROUP-MATERIAL MATRIX (kg)")
+        print(" /n GROUP-MATERIAL MATRIX (kg)")
+        
         print("-" * (25 + 15 * (len(materials) + 1)))
 
         print(f"{'Group':<25}", end="")
