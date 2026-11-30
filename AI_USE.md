@@ -2,6 +2,8 @@
 Ali's AI USAGE:
 - How can i use JSON on python?
 - Explain these error messages
+- Suggest input validations
+- what does raise in python do
   
 Yara AI usage:
 - formatting and display errors (already indicated more specifically in the comments)
